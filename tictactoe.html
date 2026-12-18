@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ski Tic-Tac-Toe</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 20px 16px 32px;
+      background: #14273d;
+      color: #f4f8fb;
+      font-family: "Trebuchet MS", Verdana, sans-serif;
+      text-align: center;
+    }
+
+    a { color: #bfe0f5; }
+    h1 { margin: 16px 0 4px; font-size: 2rem; }
+    .rules { margin: 0 0 16px; color: #c6d5e2; }
+
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #ffd54a; outline-offset: 2px; }
+
+    .btn {
+      padding: 10px 18px;
+      border: 2px solid #bfe0f5;
+      border-radius: 6px;
+      background: transparent;
+      color: #f4f8fb;
+    }
+    .btn[aria-pressed="true"], .btn.main { background: #bfe0f5; color: #14273d; }
+
+    /* Scoreboard */
+    .scores { display: flex; justify-content: center; gap: 40px; margin: 20px 0 8px; }
+    .player { padding: 6px 12px; border-bottom: 4px solid transparent; }
+    .player.turn { border-color: #ffd54a; }
+    .pips { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+    .pip { width: 16px; height: 16px; border: 2px solid #bfe0f5; border-radius: 50%; }
+    .pip.won { background: #ffd54a; border-color: #ffd54a; }
+
+    #status { min-height: 1.6em; margin: 12px 0; font-size: 1.2rem; }
+
+    /* Board */
+    .board { position: relative; width: min(90vw, 420px); aspect-ratio: 1; margin: 0 auto 20px; }
+    .cells { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr)); width: 100%; height: 100%; }
+    .cell {
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      font-size: clamp(2.6rem, 14vw, 4rem);
+      line-height: 1;
+      padding: 0;
+      color: inherit;
+    }
+    .cell:hover:enabled { background: rgba(191, 224, 245, 0.12); }
+    .cell:disabled { cursor: default; }
+    .cell.win { background: rgba(255, 213, 74, 0.28); }
+
+    /* Christmas lights, drawn on top of the board */
+    .lights { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+    .wire { fill: none; stroke: #3d7a55; stroke-width: 3; }
+    .bulb { animation: twinkle 2.4s infinite; }
+    .party .bulb { animation-duration: 0.9s; }
+    @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+    @media (prefers-reduced-motion: reduce) { .bulb { animation: none; } }
+  </style>
+</head>
+<body>
+
+  <a href="scratch.html">Back to the skiing page</a>
+
+  <h1>Ski Tic-Tac-Toe</h1>
+  <p class="rules">First to win 3 games takes the match.</p>
+
+  <div>
+    <button class="btn" id="twoPlayer" aria-pressed="true">2 players</button>
+    <button class="btn" id="vsComputer" aria-pressed="false">Play the computer</button>
+  </div>
+
+  <div class="scores">
+    <div class="player" id="playerX">🎿 Skis <div class="pips" id="pipsX"></div></div>
+    <div class="player" id="playerO">⛄ Snowman <div class="pips" id="pipsO"></div></div>
+  </div>
+
+  <p id="status" aria-live="polite"></p>
+
+  <div class="board" id="board">
+    <div class="cells" id="cells"></div>
+    <svg class="lights" id="lights" viewBox="0 0 300 300" aria-hidden="true"></svg>
+  </div>
+
+  <button class="btn main" id="next">Restart match</button>
+
+  <script>
+    // ---------- Settings you can change ----------
+    const PIECES = { X: "🎿", O: "⛄" };
+    const NAMES = { X: "Skis", O: "Snowman" };
+    const GAMES_TO_WIN = 3;
+    const BULB_COLORS = ["#ff4d4d", "#ffd54a", "#4ddb7a", "#5ab4ff", "#ff8ad1"];
+
+    const LINES = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],   // rows
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],   // columns
+      [0, 4, 8], [2, 4, 6]               // diagonals
+    ];
+
+    // ---------- Game state ----------
+    let squares, turn, gameOver, matchOver;
+    let starter = "X";
+    let score = { X: 0, O: 0 };
+    let computerOn = false;
+    let computerTimer = null;
+
+    const $ = id => document.getElementById(id);
+
+    // ---------- Draw the Christmas light board lines ----------
+    function drawLights() {
+      let svg = "";
+      let count = 0;
+      for (const pos of [100, 200]) {
+        for (const vertical of [true, false]) {
+          const point = t => {                       // a slightly wavy wire
+            const wave = pos + Math.sin(t / 16) * 4;
+            return vertical ? [wave, t] : [t, wave];
+          };
+          let path = "";
+          for (let t = 4; t <= 296; t += 4) path += (path ? "L" : "M") + point(t).join(" ");
+          svg += `<path class="wire" d="${path}"/>`;
+
+          for (let t = 14; t <= 290; t += 24.5) {
+            if (Math.abs(t - 100) < 18 || Math.abs(t - 200) < 18) continue;   // keep the crossings clear
+            const [x, y] = point(t);
+            const color = BULB_COLORS[count % BULB_COLORS.length];
+            const tilt = (vertical ? -90 : 0) + (count % 2 ? 180 : 0);
+            const delay = (count % 5) * -0.45;
+            svg += `<g transform="translate(${x} ${y}) rotate(${tilt})">
+                      <rect x="-2.5" y="0" width="5" height="4" fill="#2b5a3e"/>
+                      <path class="bulb" style="animation-delay:${delay}s" fill="${color}"
+                            d="M-3 4 C-6 8 -4 13 0 16 C4 13 6 8 3 4 Z"/>
+                    </g>`;
+            count++;
+          }
+        }
+      }
+      $("lights").innerHTML = svg;
+    }
+
+    // ---------- Game logic ----------
+    function findWin(player, board) {
+      return LINES.find(line => line.every(i => board[i] === player));
+    }
+
+    function emptySquares() {
+      return squares.map((s, i) => (s ? null : i)).filter(i => i !== null);
+    }
+
+    function newGame() {
+      clearTimeout(computerTimer);
+      squares = Array(9).fill(null);
+      turn = starter;
+      gameOver = matchOver = false;
+      $("board").classList.remove("party");
+      render();
+      say(`${NAMES[turn]} ${turn === "X" ? "go" : "goes"} first.`);
+      maybeComputerMove();
+    }
+
+    function newMatch() {
+      score = { X: 0, O: 0 };
+      starter = "X";
+      newGame();
+    }
+
+    function play(i) {
+      if (gameOver || squares[i]) return;
+      squares[i] = turn;
+      const win = findWin(turn, squares);
+
+      if (win) {
+        gameOver = true;
+        score[turn]++;
+        matchOver = score[turn] === GAMES_TO_WIN;
+        $("board").classList.add("party");
+        const verb = turn === "X" ? "win" : "wins";
+        say(`${PIECES[turn]} ${NAMES[turn]} ${verb} the ${matchOver ? "match" : "game"}!`);
+      } else if (!emptySquares().length) {
+        gameOver = true;
+        say("It's a tie. No one scores.");
+      } else {
+        turn = turn === "X" ? "O" : "X";
+        say(`${NAMES[turn]}: your turn.`);
+      }
+
+      if (gameOver) starter = starter === "X" ? "O" : "X";   // take turns going first
+      render(win);
+      maybeComputerMove();
+    }
+
+    // The computer plays the snowman: win, then block, then center, then random
+    function maybeComputerMove() {
+      if (!computerOn || gameOver || turn !== "O") return;
+      say("Snowman is thinking...");
+      computerTimer = setTimeout(() => {
+        const open = emptySquares();
+        const finishes = player => open.find(i => {
+          const test = [...squares];
+          test[i] = player;
+          return findWin(player, test);
+        });
+        let move = finishes("O") ?? finishes("X");
+        if (move === undefined && open.includes(4)) move = 4;
+        if (move === undefined) move = open[Math.floor(Math.random() * open.length)];
+        play(move);
+      }, 600);
+    }
+
+    // ---------- Update the page ----------
+    function say(text) { $("status").textContent = text; }
+
+    function render(win = []) {
+      const computersTurn = computerOn && turn === "O";
+      [...$("cells").children].forEach((cell, i) => {
+        cell.textContent = squares[i] ? PIECES[squares[i]] : "";
+        cell.disabled = gameOver || computersTurn || Boolean(squares[i]);
+        cell.classList.toggle("win", win.includes(i));
+        cell.setAttribute("aria-label", `Square ${i + 1}, ${squares[i] ? NAMES[squares[i]] : "empty"}`);
+      });
+      for (const p of ["X", "O"]) {
+        $("player" + p).classList.toggle("turn", !gameOver && turn === p);
+        $("pips" + p).innerHTML = Array.from({ length: GAMES_TO_WIN },
+          (_, i) => `<span class="pip ${i < score[p] ? "won" : ""}"></span>`).join("");
+        $("pips" + p).setAttribute("aria-label", `${score[p]} of ${GAMES_TO_WIN} wins`);
+        $("pips" + p).setAttribute("role", "img");
+      }
+      $("next").textContent = matchOver ? "Play a new match" : gameOver ? "Next game" : "Restart match";
+    }
+
+    function setMode(useComputer) {
+      computerOn = useComputer;
+      $("twoPlayer").setAttribute("aria-pressed", !useComputer);
+      $("vsComputer").setAttribute("aria-pressed", useComputer);
+      newMatch();
+    }
+
+    // ---------- Start ----------
+    for (let i = 0; i < 9; i++) {
+      const cell = document.createElement("button");
+      cell.className = "cell";
+      cell.addEventListener("click", () => play(i));
+      $("cells").appendChild(cell);
+    }
+    $("twoPlayer").addEventListener("click", () => setMode(false));
+    $("vsComputer").addEventListener("click", () => setMode(true));
+    $("next").addEventListener("click", () => (gameOver && !matchOver ? newGame() : newMatch()));
+
+    drawLights();
+    newMatch();
+  </script>
+</body>
+</html>

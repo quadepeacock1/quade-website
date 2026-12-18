@@ -1,0 +1,96 @@
+/* Styles for scratch.html */
+
+body {
+  background-color: #e6e6e6;
+  color: #333333;
+  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  padding: 20px;
+}
+
+h1 {
+  color: #222222;
+  margin-top: 0;
+}
+
+h2 {
+  color: #4a4a4a;
+  font-family: Georgia, serif;
+  margin-top: 0;
+}
+
+a {
+  color: #2f4f6f;
+}
+
+li {
+  margin-bottom: 6px;
+}
+
+/* The three main divs */
+#header {
+  max-width: 900px;
+  margin: 0 auto 20px auto;
+  text-align: center;
+}
+
+#content {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+#footer {
+  max-width: 900px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+/* White box around each section */
+.box {
+  background-color: white;
+  border: 1px solid #bbbbbb;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.box img {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto 15px auto;
+}
+
+/* Four photos in a 2 x 2 grid */
+.photo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.photo-grid img {
+  max-width: none;
+  margin: 0;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
+.youtube {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 16 / 9;
+  margin: 0 auto;
+  border: 0;
+}
+
+.tableau {
+  width: 100%;
+  height: 700px;
+  border: 1px solid #bbbbbb;
+}
+
+.credit {
+  color: #666666;
+  font-size: 14px;
+  text-align: center;
+}

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skiing</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- DIV 1: page title and links -->
+  <div id="header">
+    <h1>Skiing</h1>
+    <p>
+      <a href="index.html">Back to my résumé</a> |
+      <a href="tictactoe.html">Play ski tic-tac-toe</a>
+    </p>
+    <!-- On-page anchors: each one jumps to the id with the same name -->
+    <p>
+      Jump to:
+      <a href="#resorts">Resorts</a> |
+      <a href="#photos">Photos</a> |
+      <a href="#video">Video</a> |
+      <a href="#graph">Graph</a>
+    </p>
+  </div>
+
+  <!-- DIV 2: main content -->
+  <div id="content">
+
+    <!-- Unordered lists inside an ordered list -->
+    <div class="box" id="resorts">
+      <h2>My favorite resorts</h2>
+      <ol>
+        <li>Snowbasin
+          <ul>
+            <li>Huntsville, Utah</li>
+            <li>Hosted the downhill races in the 2002 Winter Olympics</li>
+          </ul>
+        </li>
+        <li>Lake Louise
+          <ul>
+            <li>Alberta, Canada</li>
+            <li>Inside Banff National Park</li>
+          </ul>
+        </li>
+        <li>Banff Sunshine
+          <ul>
+            <li>On the border of Alberta and British Columbia</li>
+            <li>Sits on the Continental Divide</li>
+          </ul>
+        </li>
+        <li>Snowbird
+          <ul>
+            <li>Little Cottonwood Canyon, Utah</li>
+            <li>Has a tram to the top of Hidden Peak</li>
+          </ul>
+        </li>
+        <li>Alta
+          <ul>
+            <li>Right next to Snowbird</li>
+            <li>Skiers only, no snowboarding</li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+
+    <!-- To use your own photo: put it in the images folder and change the file name in src.
+         To add more, copy the <img> line. -->
+    <div class="box" id="photos">
+      <h2>Photos</h2>
+      <div class="photo-grid">
+        <img src="images/run-sign.jpg" alt="Wooden trail sign listing double black diamond runs, with cloudy peaks behind">
+        <img src="images/lake-louise-ice-throne.jpg" alt="Me sitting on an ice throne carved with the Lake Louise Ski Resort logo">
+        <img src="images/sunshine-sign.jpg" alt="Giant blue and yellow SUNSHINE letters in the snow with mountains and clouds behind">
+        <img src="images/goggle-selfie.jpg" alt="Selfie in a white helmet and orange ski goggles">
+      </div>
+    </div>
+
+    <!-- YouTube video (plays once the site is online, not from a local file) -->
+    <div class="box" id="video">
+      <h2>Lake Louise video</h2>
+      <iframe class="youtube" src="https://www.youtube.com/embed/KWkiWtvsff8"
+              title="Lake Louise Ski Resort Review and Mountain Guide"
+              referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      <p class="credit">Video by Rise &amp; Alpine on YouTube</p>
+    </div>
+
+    <!-- Live Tableau graph -->
+    <div class="box" id="graph">
+      <h2>Ski resort graph</h2>
+      <p>Click a bar to highlight it, or scroll inside the graph to see the rest.</p>
+      <iframe class="tableau"
+              src="https://public.tableau.com/views/SkiResortDashboard_16759787412330/Dashboard1?:showVizHome=no&amp;:embed=true"
+              title="Interactive Tableau dashboard comparing ski resorts"></iframe>
+      <p class="credit">
+        Graph by Drew Zeimetz on
+        <a href="https://public.tableau.com/app/profile/drew.zeimetz/viz/SkiResortDashboard_16759787412330/Dashboard1">Tableau Public</a>
+      </p>
+    </div>
+
+  </div>
+
+  <!-- DIV 3: footer -->
+  <div id="footer">
+    <p>
+      <a href="#header">Back to top</a> |
+      <a href="index.html">Back to my résumé</a> |
+      <a href="tictactoe.html">Play ski tic-tac-toe</a>
+    </p>
+  </div>
+
+</body>
+</html>
